@@ -112,6 +112,25 @@ class AppUpdateReviewService {
   ///   1. User has completed at least one activity.
   ///   2. User has opened the app at least **twice** (i.e., they're back).
   ///   3. User has NOT already been shown / submitted the review dialog.
+  /// Asks for a Play rating right after a success moment (e.g. a passed mock
+  /// exam), once per install.
+  Future<void> requestReviewAfterSuccess() async {
+    try {
+      if (kIsWeb) return;
+      if (!_initialized || _prefs == null) await init();
+      if (_hasBeenReviewed) return;
+      final inAppReview = InAppReview.instance;
+      if (!await inAppReview.isAvailable()) return;
+      await inAppReview.requestReview();
+      await _prefs?.setBool(_keyHasBeenReviewed, true);
+    } catch (e) {
+      debugPrint('[AppUpdateReviewService] Success review error (handled): $e');
+    }
+  }
+
+  /// Number of times the app has been launched on this install.
+  int get appOpenCount => _appOpenCount;
+
   Future<void> maybeRequestReview() async {
     try {
       if (kIsWeb) return;

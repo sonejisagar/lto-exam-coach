@@ -3,16 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../app/routes/app_routes.dart';
 import '../../data/tips_data.dart';
-import '../../l10n/app_localizations.dart';
+import '../../models/exam_type.dart';
+import '../../models/mock_test_result.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../services/question_repository.dart';
 import '../../services/storage_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/ad_banner.dart';
 import '../../widgets/custom_card.dart';
 import '../../widgets/disclaimer_banner.dart';
 import '../../widgets/stat_card.dart';
-import '../progress/progress_screen.dart';
+import '../mock_test/exam_launcher.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -35,20 +37,31 @@ class _HomeScreenState extends State<HomeScreen> {
     _tipIndex = Random().nextInt(TipsData.tips.length);
   }
 
+  void _goTab(int index) => widget.onNavigateTab?.call(index);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context);
-    final settingsProvider = context.watch<SettingsProvider>();
+    final settings = context.watch<SettingsProvider>();
+    final fil = settings.isFilipino;
     final tip = TipsData.tips[_tipIndex];
+    final secondaryText =
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
 
     StorageService storage;
     try {
       storage = context.read<StorageService>();
     } catch (_) {
-      storage = settingsProvider.storageService;
+      storage = settings.storageService;
     }
+    QuestionRepository repository;
+    try {
+      repository = context.read<QuestionRepository>();
+    } catch (_) {
+      repository = QuestionRepository();
+    }
+
     final wrongCount = storage.getWrongAnswerIds().length;
     final favoritesCount = storage.getFavorites().length;
     final difficultCount = storage.getDifficult().length;
@@ -56,10 +69,24 @@ class _HomeScreenState extends State<HomeScreen> {
     ProgressProvider? progressProvider;
     try {
       progressProvider = context.watch<ProgressProvider>();
-    } catch (_) {
-      // Fallback
-    }
-    final progress = progressProvider?.progress ?? storage.getPracticeProgress();
+    } catch (_) {}
+    final progress =
+        progressProvider?.progress ?? storage.getPracticeProgress();
+
+    final totalQuestions =
+        repository.getQuestionsForVehicle(settings.vehicleType).length;
+    final practiced = progress.uniqueQuestionsAttempted.clamp(0, totalQuestions);
+    final coverage = totalQuestions == 0 ? 0.0 : practiced / totalQuestions;
+
+    final exam = ExamType.forGoal(settings.examGoal);
+    final history = storage
+        .getMockTestHistory()
+        .where((r) => r.examType == exam.id)
+        .toList();
+    final MockTestResult? last = history.isNotEmpty ? history.first : null;
+    final int? best = history.isEmpty
+        ? null
+        : history.map((r) => r.correctCount).reduce(max);
 
     return Scaffold(
       appBar: AppBar(
@@ -71,19 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 gradient: AppGradients.primary,
                 borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
               ),
-              child: const Icon(
-                Icons.directions_car_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: const Icon(Icons.directions_car_rounded,
+                  color: Colors.white, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -102,13 +119,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   Text(
-                    AppStrings.appTagline,
+                    fil ? 'LTO Exam Reviewer 2026' : AppStrings.appTagline,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
+                      color: secondaryText,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -119,293 +134,111 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.only(right: AppSpacing.base),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkElevatedSurface
-                  : AppColors.lightElevatedSurface,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                width: 1,
-              ),
-            ),
-            child: IconButton(
-              tooltip: 'Settings',
-              icon: const Icon(Icons.settings_outlined, size: 20),
-              onPressed: () {
-                Navigator.pushNamed(context, AppRoutes.settings);
-              },
-            ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined, size: 22),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.base,
-          AppSpacing.sm,
-          AppSpacing.base,
-          100, // Extra bottom padding for floating nav bar
-        ),
+            AppSpacing.base, AppSpacing.sm, AppSpacing.base, 100),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // User Greeting & Vehicle Pill Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ready to practice?',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          fontSize: 20,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Master the Philippine LTO written exam',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.vehicleSelect);
-                  },
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.primaryContainer.withValues(alpha: 0.6)
-                          : const Color(0xFFE0F2FE),
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.tune_rounded,
-                          size: 14,
-                          color: isDark
-                              ? AppColors.primaryLight
-                              : AppColors.primary,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          settingsProvider.vehicleTypeLabel,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11.5,
-                            color: isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+            Text(
+              fil ? 'Kaya mo ito! 💪' : 'You\'ve got this! 💪',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              fil
+                  ? 'Magsanay araw-araw at pumasa sa LTO exam.'
+                  : 'Practice a little every day and pass your LTO exam.',
+              style: theme.textTheme.bodySmall?.copyWith(color: secondaryText),
             ),
             const SizedBox(height: AppSpacing.base),
 
-            // Continue Practice Hero Card with Gradient Depth
+            // 1. Your exam hero card
+            _ExamHeroCard(
+              exam: exam,
+              fil: fil,
+              last: last,
+              best: best,
+              onStart: () => launchExam(context, exam),
+              onChange: () => _goTab(2),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // 2. Practice progress card
             CustomCard(
-              gradient: isDark
-                  ? AppGradients.darkCardGlow
-                  : const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFF0F9FF), Color(0xFFE0F2FE)],
-                    ),
-              borderSide: BorderSide(
-                color: AppColors.primary.withValues(alpha: isDark ? 0.30 : 0.40),
-                width: 1.2,
-              ),
-              boxShadow: isDark
-                  ? [
-                      const BoxShadow(
-                        color: Color(0x300284C7),
-                        blurRadius: 20,
-                        offset: Offset(0, 8),
-                      ),
-                    ]
-                  : [
-                      const BoxShadow(
-                        color: Color(0x150284C7),
-                        blurRadius: 18,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-              padding: const EdgeInsets.all(18),
-              onTap: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(1);
-                }
-              },
+              onTap: () => _goTab(1),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.15),
-                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.35),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryLight,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'DAILY REVIEW',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: isDark
-                                    ? AppColors.primaryLight
-                                    : AppColors.primary,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.6,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
+                      const Icon(Icons.menu_book_rounded,
+                          color: AppColors.primary, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          fil
+                              ? 'Magsanay bawat paksa'
+                              : 'Practice by topic',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkBackground.withValues(alpha: 0.6)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                        ),
-                        child: Text(
-                          '${((progress.uniqueQuestionsAttempted / 150) * 100).toInt()}% Done',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primaryDark,
-                            fontSize: 11,
-                          ),
+                      Text(
+                        '$practiced / $totalQuestions',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: secondaryText,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Continue Practice',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    150 - progress.uniqueQuestionsAttempted > 0
-                        ? '${150 - progress.uniqueQuestionsAttempted} Questions left to complete reviewer'
-                        : 'Awesome! All 150 official questions completed!',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: Container(
-                      height: 8,
-                      color: isDark
+                    child: LinearProgressIndicator(
+                      value: coverage.clamp(0.0, 1.0),
+                      minHeight: 8,
+                      backgroundColor: isDark
                           ? const Color(0xFF1E2D3B)
-                          : const Color(0xFFBAE6FD).withValues(alpha: 0.5),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: (progress.uniqueQuestionsAttempted / 150)
-                            .clamp(0.02, 1.0),
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            gradient: AppGradients.primary,
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                          ),
-                        ),
-                      ),
+                          : const Color(0xFFE0F2FE),
+                      color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          if (widget.onNavigateTab != null) {
-                            widget.onNavigateTab!(1);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 11,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.button),
-                          ),
+                      Expanded(
+                        child: Text(
+                          practiced >= totalQuestions && totalQuestions > 0
+                              ? (fil
+                                  ? 'Nasagot mo na lahat ng tanong!'
+                                  : 'You have practiced every question!')
+                              : (fil
+                                  ? '${totalQuestions - practiced} tanong pa ang hindi mo nasasagot'
+                                  : '${totalQuestions - practiced} questions left to practice'),
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: secondaryText),
                         ),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text('Start Practice'),
                       ),
-                      const Spacer(),
                       Text(
-                        '${progress.uniqueQuestionsAttempted}/150 Questions',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
+                        fil ? 'Ituloy →' : 'Continue →',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
@@ -413,37 +246,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
 
-            // Today's Progress Stats Section
-            Row(
-              children: [
-                Container(
-                  width: 3.5,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  "Today's Summary",
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
+            // 3. Today stats
             Row(
               children: [
                 Expanded(
                   child: StatCard(
                     icon: Icons.assignment_turned_in_rounded,
-                    title: 'Practiced',
+                    title: fil ? 'Ngayon' : 'Today',
                     value: '${progress.questionsPracticedToday}',
                     iconColor: AppColors.primary,
                   ),
@@ -452,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: StatCard(
                     icon: Icons.analytics_rounded,
-                    title: 'Accuracy',
+                    title: fil ? 'Tama' : 'Accuracy',
                     value: progress.totalPracticeAnswered > 0
                         ? '${progress.practiceAccuracy.toStringAsFixed(0)}%'
                         : '0%',
@@ -463,188 +274,105 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: StatCard(
                     icon: Icons.local_fire_department_rounded,
-                    title: 'Day Streak',
-                    value:
-                        '${progress.currentStreak} ${progress.currentStreak == 1 ? 'Day' : 'Days'}',
+                    title: 'Streak',
+                    value: '${progress.currentStreak}',
                     iconColor: AppColors.warning,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
 
-            // High-Visibility Inline Banner Ad (Placed mid-design between Summary & Study Modes)
-            const AdBannerWidget(
-              margin: EdgeInsets.symmetric(vertical: 6),
+            // 4. Review tools grid
+            Text(
+              fil ? 'Mga gamit sa pag-review' : 'Review tools',
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800, fontSize: 15),
             ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Study Modes & Review Section
-            Row(
+            const SizedBox(height: AppSpacing.sm),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.75,
               children: [
-                Container(
-                  width: 3.5,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                _ToolTile(
+                  icon: Icons.history_edu_rounded,
+                  color: AppColors.error,
+                  title: fil ? 'Mga mali ko' : 'My mistakes',
+                  badge: wrongCount,
+                  onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.wrongAnswers)
+                      .then((_) => setState(() {})),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n?.studyModesTitle ?? 'Study Modes & Review',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                    letterSpacing: -0.2,
-                  ),
+                _ToolTile(
+                  icon: Icons.traffic_rounded,
+                  color: Colors.teal,
+                  title: fil ? 'Mga road sign' : 'Road signs',
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.roadSigns),
+                ),
+                _ToolTile(
+                  icon: Icons.bookmark_rounded,
+                  color: AppColors.warning,
+                  title: fil ? 'Naka-save' : 'Saved',
+                  badge: favoritesCount,
+                  onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.favorites)
+                      .then((_) => setState(() {})),
+                ),
+                _ToolTile(
+                  icon: Icons.flag_rounded,
+                  color: Colors.deepOrange,
+                  title: fil ? 'Mahihirap' : 'Difficult',
+                  badge: difficultCount,
+                  onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.difficult)
+                      .then((_) => setState(() {})),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modePracticeTitle ?? 'Practice Questions',
-              subtitle: l10n?.modePracticeDesc ?? 'Topic by topic review',
-              icon: Icons.menu_book_rounded,
-              color: AppColors.primary,
-              onTap: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(1);
-                }
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeMockExamTitle ?? 'Mock Exam',
-              subtitle: l10n?.modeMockExamDesc ?? 'Full timed official simulation',
-              icon: Icons.timer_outlined,
-              color: AppColors.secondary,
-              onTap: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(2);
-                }
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeWrongAnswersTitle ?? 'Wrong Answers',
-              subtitle: l10n?.modeWrongAnswersDesc ?? 'Review past mistakes',
-              icon: Icons.history_edu_rounded,
-              color: wrongCount > 0 ? AppColors.error : AppColors.error.withValues(alpha: 0.6),
-              badgeCount: wrongCount,
-              onTap: () {
-                Navigator.pushNamed(context, AppRoutes.wrongAnswers)
-                    .then((_) => setState(() {}));
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeFavoritesTitle ?? 'Favorites',
-              subtitle: l10n?.modeFavoritesDesc ?? 'Bookmarked questions for quick review',
-              icon: Icons.bookmark_outline_rounded,
-              color: favoritesCount > 0 ? AppColors.warning : AppColors.warning.withValues(alpha: 0.6),
-              badgeCount: favoritesCount,
-              onTap: () {
-                Navigator.pushNamed(context, AppRoutes.favorites)
-                    .then((_) => setState(() {}));
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeDifficultTitle ?? 'Difficult Questions',
-              subtitle: l10n?.modeDifficultDesc ?? 'Questions flagged as tricky',
-              icon: Icons.flag_outlined,
-              color: difficultCount > 0 ? Colors.deepOrange : Colors.deepOrange.withValues(alpha: 0.6),
-              badgeCount: difficultCount,
-              onTap: () {
-                Navigator.pushNamed(context, AppRoutes.difficult)
-                    .then((_) => setState(() {}));
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeRoadSignsTitle ?? 'Road Signs Gallery',
-              subtitle: l10n?.modeRoadSignsDesc ?? '45 Philippine visual signs with guide',
-              icon: Icons.traffic_rounded,
-              color: Colors.teal,
-              onTap: () {
-                Navigator.pushNamed(context, AppRoutes.roadSigns);
-              },
-            ),
-            _buildStudyModeRow(
-              context: context,
-              title: l10n?.modeProgressTitle ?? 'Progress & Analytics',
-              subtitle: l10n?.modeProgressDesc ?? 'In-depth performance breakdown',
-              icon: Icons.insights_rounded,
-              color: AppColors.tertiary,
-              onTap: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(3);
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ProgressScreen(),
-                    ),
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
 
-            // Tip of the Day Card with Warm Amber Glow
+            const AdBannerWidget(margin: EdgeInsets.symmetric(vertical: 6)),
+            const SizedBox(height: AppSpacing.md),
+
+            // 5. Tip of the day
             CustomCard(
               gradient: isDark
                   ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF221A0C), Color(0xFF161208)],
-                    )
+                      colors: [Color(0xFF221A0C), Color(0xFF161208)])
                   : const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
-                    ),
+                      colors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)]),
               borderSide: BorderSide(
-                color: AppColors.warning.withValues(alpha: isDark ? 0.35 : 0.40),
+                color: AppColors.warning.withValues(alpha: 0.4),
                 width: 1,
               ),
               padding: const EdgeInsets.all(16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: isDark ? 0.25 : 0.15),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.4),
-                        width: 1,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.lightbulb_rounded,
-                      color: AppColors.warning,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
+                  const Icon(Icons.lightbulb_rounded,
+                      color: AppColors.warning, size: 24),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tip of the Day: ${tip.title}',
+                          '${fil ? 'Tip ngayong araw' : 'Tip of the Day'}: ${tip.titleFor(fil)}',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                            color: isDark
+                                ? const Color(0xFFFDE68A)
+                                : const Color(0xFF92400E),
                           ),
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          tip.content,
+                          tip.contentFor(fil),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: isDark
                                 ? AppColors.darkTextSecondary
@@ -659,8 +387,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // Educational Disclaimer Footer
             const DisclaimerBanner(compact: true),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -668,103 +394,220 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
 
-  Widget _buildStudyModeRow({
-    required BuildContext context,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-    int? badgeCount,
-  }) {
+class _ExamHeroCard extends StatelessWidget {
+  final ExamType exam;
+  final bool fil;
+  final MockTestResult? last;
+  final int? best;
+  final VoidCallback onStart;
+  final VoidCallback onChange;
+
+  const _ExamHeroCard({
+    required this.exam,
+    required this.fil,
+    required this.last,
+    required this.best,
+    required this.onStart,
+    required this.onChange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final lastResult = last;
+    String status;
+    if (lastResult == null) {
+      status = fil
+          ? 'Subukan ang buong mock exam para makita kung handa ka na.'
+          : 'Take a full mock exam to see if you are ready.';
+    } else {
+      final passed = lastResult.isPassed;
+      final verdict = passed
+          ? (fil ? 'PASADO' : 'PASSED')
+          : (fil ? 'HINDI PA PASADO' : 'NOT YET');
+      status = fil
+          ? 'Huling score: ${lastResult.correctCount}/${lastResult.questionCount} · $verdict'
+          : 'Last score: ${lastResult.correctCount}/${lastResult.questionCount} · $verdict';
+      if (best != null) {
+        status += fil ? '  ·  Pinakamataas: $best' : '  ·  Best: $best';
+      }
+    }
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: CustomCard(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.20 : 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-                border: Border.all(
-                  color: color.withValues(alpha: 0.25),
-                  width: 0.8,
-                ),
-              ),
-              child: Icon(icon, color: color, size: 21),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (badgeCount != null) ...[
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0369A1), Color(0xFF0284C7), Color(0xFF0EA5E9)],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.card + 4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x330284C7),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: badgeCount > 0
-                      ? color.withValues(alpha: isDark ? 0.25 : 0.15)
-                      : (isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0)),
+                  color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(
-                    color: badgeCount > 0
-                        ? color.withValues(alpha: 0.4)
-                        : Colors.transparent,
-                    width: 0.8,
-                  ),
                 ),
                 child: Text(
-                  '$badgeCount',
+                  fil ? 'ANG EXAM MO' : 'YOUR EXAM',
                   style: theme.textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
                     fontWeight: FontWeight.w800,
-                    color: badgeCount > 0
-                        ? color
-                        : (isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary),
-                    fontSize: 11,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const Spacer(),
+              InkWell(
+                onTap: onChange,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: Text(
+                    fil ? 'Palitan' : 'Change',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             ],
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: isDark
-                  ? AppColors.darkTextSecondary.withValues(alpha: 0.6)
-                  : AppColors.lightTextSecondary.withValues(alpha: 0.6),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            exam.title(fil),
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            exam.rulesLine(fil),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            status,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: Colors.white.withValues(alpha: 0.85),
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primaryDark,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.button),
+                ),
+              ),
+              onPressed: onStart,
+              icon: const Icon(Icons.timer_outlined),
+              label: Text(
+                fil ? 'Simulan ang Mock Exam' : 'Start Mock Exam',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final int? badge;
+  final VoidCallback onTap;
+
+  const _ToolTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.onTap,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return CustomCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const Spacer(),
+              if (badge != null && badge! > 0)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    '$badge',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

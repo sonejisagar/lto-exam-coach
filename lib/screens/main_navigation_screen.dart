@@ -1,5 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/settings_provider.dart';
 import '../utils/constants.dart';
 import 'home/home_screen.dart';
 import 'mock_test/mock_test_setup_screen.dart';
@@ -40,6 +42,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final fil = context.watch<SettingsProvider>().isFilipino;
 
     return Scaffold(
       extendBody: true,
@@ -138,7 +141,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               _NavBarItem(
                                 index: 0,
                                 currentIndex: _currentIndex,
-                                label: 'Home',
+                                label: fil ? 'Home' : 'Home',
                                 outlinedIcon: Icons.home_outlined,
                                 filledIcon: Icons.home_rounded,
                                 onTap: () => _onNavigateTab(0),
@@ -146,7 +149,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               _NavBarItem(
                                 index: 1,
                                 currentIndex: _currentIndex,
-                                label: 'Practice',
+                                label: fil ? 'Magsanay' : 'Practice',
                                 outlinedIcon: Icons.menu_book_outlined,
                                 filledIcon: Icons.menu_book_rounded,
                                 onTap: () => _onNavigateTab(1),
@@ -154,7 +157,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               _NavBarItem(
                                 index: 2,
                                 currentIndex: _currentIndex,
-                                label: 'Mock Exam',
+                                label: fil ? 'Mock Exam' : 'Mock Exam',
                                 outlinedIcon: Icons.assignment_outlined,
                                 filledIcon: Icons.assignment_rounded,
                                 onTap: () => _onNavigateTab(2),
@@ -162,7 +165,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               _NavBarItem(
                                 index: 3,
                                 currentIndex: _currentIndex,
-                                label: 'Progress',
+                                label: fil ? 'Progreso' : 'Progress',
                                 outlinedIcon: Icons.insights_outlined,
                                 filledIcon: Icons.insights_rounded,
                                 onTap: () => _onNavigateTab(3),

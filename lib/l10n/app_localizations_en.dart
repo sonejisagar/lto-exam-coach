@@ -44,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allQuestionsCompleted => 'All 150 Questions Completed!';
+  String get allQuestionsCompleted => 'All Questions Completed!';
 
   @override
   String get startPractice => 'Start Practice';

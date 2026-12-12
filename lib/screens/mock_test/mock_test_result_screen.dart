@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/mock_test_result.dart';
 import '../../providers/mock_test_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../services/ad_service.dart';
 import '../../services/app_update_review_service.dart';
 import '../../utils/constants.dart';
@@ -24,6 +25,16 @@ class _MockTestResultScreenState extends State<MockTestResultScreen> {
     // Mark that the user completed an activity so the review prompt
     // can be shown next time they open the app.
     AppUpdateReviewService.instance.markActivityCompleted();
+    // A passed mock exam is the happiest moment in the app: ask for a rating.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final result = context.read<MockTestProvider>().result;
+        if (result != null && result.isPassed) {
+          AppUpdateReviewService.instance.requestReviewAfterSuccess();
+        }
+      } catch (_) {}
+    });
   }
 
   @override
@@ -54,10 +65,12 @@ class _MockTestResultBody extends StatelessWidget {
     final int correct = result.correctCount;
     final int total = result.questionCount;
     final double pct = result.percentage;
+    final bool fil = context.watch<SettingsProvider>().isFilipino;
+    final int passingScore = (total * result.passPercent / 100).ceil();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mock Exam Complete'),
+        title: Text(fil ? 'Tapos na ang Mock Exam' : 'Mock Exam Complete'),
         automaticallyImplyLeading: false,
       ),
       body: SingleChildScrollView(
@@ -67,7 +80,7 @@ class _MockTestResultBody extends StatelessWidget {
             // Score Hero Card
             CustomCard(
               backgroundColor: isPassed
-                  ? AppColors.successContainer.withValues(alpha: 0.3)
+                  ? AppColors.success.withValues(alpha: 0.14)
                   : colorScheme.surfaceContainerHigh,
               borderSide: BorderSide(
                 color: isPassed
@@ -89,7 +102,9 @@ class _MockTestResultBody extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Practice Result',
+                      isPassed
+                          ? (fil ? 'PASADO ✓' : 'PASSED ✓')
+                          : (fil ? 'HINDI PA PASADO' : 'NOT YET PASSED'),
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isPassed
@@ -116,7 +131,9 @@ class _MockTestResultBody extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Use your result to identify topics that need more practice.',
+                    fil
+                        ? 'Kailangan ang $passingScore/$total para pumasa. ${isPassed ? 'Magaling! Subukan ulit para siguradong handa ka.' : 'Balikan ang mga mali mo sa ibaba at subukan ulit.'}'
+                        : 'You need $passingScore/$total to pass. ${isPassed ? 'Great job! Try again to make sure you are ready.' : 'Review your mistakes below and try again.'}',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -133,22 +150,22 @@ class _MockTestResultBody extends StatelessWidget {
                 Expanded(
                   child: _buildStatTile(
                     context,
-                    label: 'Correct',
+                    label: fil ? 'Tama' : 'Correct',
                     value: '$correct',
                     icon: Icons.check_circle_rounded,
                     color: AppColors.success,
-                    containerColor: AppColors.successContainer,
+                    containerColor: AppColors.success.withValues(alpha: 0.14),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildStatTile(
                     context,
-                    label: 'Incorrect',
+                    label: fil ? 'Mali' : 'Incorrect',
                     value: '${result.incorrectCount}',
                     icon: Icons.cancel_rounded,
                     color: AppColors.error,
-                    containerColor: AppColors.errorContainer,
+                    containerColor: AppColors.error.withValues(alpha: 0.14),
                   ),
                 ),
               ],
@@ -159,7 +176,7 @@ class _MockTestResultBody extends StatelessWidget {
                 Expanded(
                   child: _buildStatTile(
                     context,
-                    label: 'Unanswered',
+                    label: fil ? 'Hindi nasagot' : 'Unanswered',
                     value: '${result.unansweredCount}',
                     icon: Icons.help_outline_rounded,
                     color: colorScheme.onSurfaceVariant,
@@ -170,7 +187,7 @@ class _MockTestResultBody extends StatelessWidget {
                 Expanded(
                   child: _buildStatTile(
                     context,
-                    label: 'Time Used',
+                    label: fil ? 'Oras na nagamit' : 'Time Used',
                     value: provider.formattedTimeUsed,
                     icon: Icons.timer_rounded,
                     color: colorScheme.primary,
@@ -186,7 +203,7 @@ class _MockTestResultBody extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Topic Breakdown',
+                  fil ? 'Resulta bawat paksa' : 'Topic Breakdown',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -209,7 +226,7 @@ class _MockTestResultBody extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  categoryName,
+                                  AppCategories.label(categoryName, fil: fil),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -271,9 +288,9 @@ class _MockTestResultBody extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.assignment_turned_in_rounded),
-                label: const Text(
-                  'Review Answers',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                label: Text(
+                  fil ? 'Tingnan ang mga Sagot' : 'Review Answers',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ),
@@ -294,7 +311,7 @@ class _MockTestResultBody extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Try Again'),
+                      label: Text(fil ? 'Subukan Ulit' : 'Try Again'),
                     ),
                   ),
                 ),
@@ -313,7 +330,7 @@ class _MockTestResultBody extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.home_rounded),
-                      label: const Text('Back to Home'),
+                      label: Text(fil ? 'Home' : 'Back to Home'),
                     ),
                   ),
                 ),
@@ -342,7 +359,9 @@ class _MockTestResultBody extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'This is an independent educational reviewer and is not affiliated with or endorsed by the Land Transportation Office (LTO).',
+                      fil
+                          ? 'Ito ay isang independiyenteng reviewer at hindi kaakibat o inendorso ng Land Transportation Office (LTO).'
+                          : 'This is an independent educational reviewer and is not affiliated with or endorsed by the Land Transportation Office (LTO).',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         height: 1.35,
@@ -372,7 +391,7 @@ class _MockTestResultBody extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: containerColor.withValues(alpha: 0.35),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

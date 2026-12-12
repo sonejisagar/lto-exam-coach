@@ -40,6 +40,7 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
     try {
       langCode = context.watch<SettingsProvider>().languageCode;
     } catch (_) {}
+    final fil = langCode == 'fil';
 
     final localizedQuestionText = question.getLocalizedQuestion(langCode);
     final localizedOptions = question.getLocalizedOptions(langCode);
@@ -47,16 +48,18 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Review (${_currentIndex + 1}/${questions.length})'),
+        title: Text(fil
+            ? 'Pagsusuri (${_currentIndex + 1}/${questions.length})'
+            : 'Review (${_currentIndex + 1}/${questions.length})'),
         actions: [
           Container(
             margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: isCorrect
-                  ? AppColors.successContainer
+                  ? AppColors.success.withValues(alpha: 0.14)
                   : (isAnswered
-                      ? AppColors.errorContainer
+                      ? AppColors.error.withValues(alpha: 0.14)
                       : colorScheme.surfaceContainerHighest),
               borderRadius: BorderRadius.circular(8),
             ),
@@ -78,8 +81,10 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                 const SizedBox(width: 4),
                 Text(
                   isCorrect
-                      ? 'Correct'
-                      : (isAnswered ? 'Incorrect' : 'Unanswered'),
+                      ? (fil ? 'Tama' : 'Correct')
+                      : (isAnswered
+                          ? (fil ? 'Mali' : 'Incorrect')
+                          : (fil ? 'Hindi nasagot' : 'Unanswered')),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -114,7 +119,7 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      question.category,
+                      AppCategories.label(question.category, fil: fil),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.w600,
@@ -149,12 +154,12 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                     Color badgeFg = colorScheme.onSurface;
 
                     if (isCorrectOpt) {
-                      tileBg = AppColors.successContainer.withValues(alpha: 0.5);
+                      tileBg = AppColors.success.withValues(alpha: 0.14);
                       borderColor = AppColors.success;
                       badgeBg = AppColors.success;
                       badgeFg = Colors.white;
                     } else if (isUserOpt && !isCorrectOpt) {
-                      tileBg = AppColors.errorContainer.withValues(alpha: 0.5);
+                      tileBg = AppColors.error.withValues(alpha: 0.14);
                       borderColor = AppColors.error;
                       badgeBg = AppColors.error;
                       badgeFg = Colors.white;
@@ -234,7 +239,7 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Explanation',
+                              fil ? 'Paliwanag' : 'Explanation',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: colorScheme.primary,
@@ -304,10 +309,10 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                   bg = colorScheme.primary;
                   fg = colorScheme.onPrimary;
                 } else if (isQCorrect) {
-                  bg = AppColors.successContainer;
+                  bg = AppColors.success.withValues(alpha: 0.14);
                   fg = AppColors.success;
                 } else if (isQAnswered) {
-                  bg = AppColors.errorContainer;
+                  bg = AppColors.error.withValues(alpha: 0.14);
                   fg = AppColors.error;
                 } else {
                   bg = colorScheme.surfaceContainerHigh;
@@ -367,7 +372,7 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                           ? () => setState(() => _currentIndex--)
                           : null,
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text('Previous'),
+                      label: Text(fil ? 'Bumalik' : 'Previous'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -377,7 +382,7 @@ class _MockTestReviewScreenState extends State<MockTestReviewScreen> {
                           ? () => setState(() => _currentIndex++)
                           : null,
                       icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                      label: const Text('Next'),
+                      label: Text(fil ? 'Susunod' : 'Next'),
                     ),
                   ),
                 ],

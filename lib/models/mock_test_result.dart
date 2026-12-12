@@ -14,6 +14,8 @@ class MockTestResult {
   final int timeUsedSeconds;
   final Map<String, double> categoryPerformance;
   final Map<String, int> userAnswers; // questionId -> selectedOptionIndex
+  final String examType; // ExamType.id, or 'custom' for legacy results
+  final double passPercent;
 
   const MockTestResult({
     required this.id,
@@ -27,9 +29,11 @@ class MockTestResult {
     required this.timeUsedSeconds,
     required this.categoryPerformance,
     this.userAnswers = const {},
+    this.examType = 'custom',
+    this.passPercent = 80.0,
   });
 
-  bool get isPassed => percentage >= 80.0;
+  bool get isPassed => percentage >= passPercent;
 
   Map<String, dynamic> toMap() {
     return {
@@ -44,6 +48,8 @@ class MockTestResult {
       'timeUsedSeconds': timeUsedSeconds,
       'categoryPerformance': categoryPerformance,
       'userAnswers': userAnswers,
+      'examType': examType,
+      'passPercent': passPercent,
     };
   }
 
@@ -72,6 +78,8 @@ class MockTestResult {
       timeUsedSeconds: (map['timeUsedSeconds'] as num?)?.toInt() ?? 0,
       categoryPerformance: categoryPerformance,
       userAnswers: userAnswers,
+      examType: map['examType'] as String? ?? 'custom',
+      passPercent: (map['passPercent'] as num?)?.toDouble() ?? 80.0,
     );
   }
 

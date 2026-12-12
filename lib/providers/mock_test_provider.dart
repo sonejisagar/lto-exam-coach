@@ -16,6 +16,8 @@ class MockTestProvider extends ChangeNotifier {
   bool _isSubmitted = false;
   String _vehicleType = 'both';
   MockTestResult? _result;
+  String _examType = 'custom';
+  double _passPercent = 80.0;
 
   // Callback hook for UI when auto-submission triggers
   VoidCallback? onAutoSubmit;
@@ -29,6 +31,8 @@ class MockTestProvider extends ChangeNotifier {
   bool get isSubmitted => _isSubmitted;
   String get vehicleType => _vehicleType;
   MockTestResult? get result => _result;
+  String get examType => _examType;
+  double get passPercent => _passPercent;
   int get remainingSeconds => _remainingSeconds;
   int get totalSeconds => _totalSeconds;
 
@@ -72,7 +76,11 @@ class MockTestProvider extends ChangeNotifier {
     required List<QuestionModel> questions,
     required String vehicleType,
     int? durationSeconds,
+    String examType = 'custom',
+    double passPercent = 80.0,
   }) {
+    _examType = examType;
+    _passPercent = passPercent;
     _cancelTimer();
     _questions = List.unmodifiable(questions);
     _vehicleType = vehicleType;
@@ -190,6 +198,8 @@ class MockTestProvider extends ChangeNotifier {
       timeUsedSeconds: timeUsedSeconds,
       categoryPerformance: categoryPerformance,
       userAnswers: userAnswersMap,
+      examType: _examType,
+      passPercent: _passPercent,
     );
 
     _result = testResult;

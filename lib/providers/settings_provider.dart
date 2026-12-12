@@ -8,6 +8,7 @@ class SettingsProvider extends ChangeNotifier {
   late bool _onboardingCompleted;
   late String _languageCode;
   late String _vehicleType;
+  late String _examGoal;
   late ThemeMode _themeMode;
   late int _dailyGoal;
   late bool _dailyReminder;
@@ -20,6 +21,7 @@ class SettingsProvider extends ChangeNotifier {
     _onboardingCompleted = _storageService.isOnboardingCompleted;
     _languageCode = _storageService.languageCode;
     _vehicleType = _storageService.vehicleType;
+    _examGoal = _storageService.examGoal;
     _dailyGoal = _storageService.dailyGoal;
     _dailyReminder = _storageService.dailyReminder;
 
@@ -37,6 +39,8 @@ class SettingsProvider extends ChangeNotifier {
   Locale get locale => Locale(_languageCode);
   String get languageLabel => _languageCode == 'fil' ? 'Filipino' : 'English';
   String get vehicleType => _vehicleType;
+  String get examGoal => _examGoal;
+  bool get isFilipino => _languageCode == 'fil';
   ThemeMode get themeMode => _themeMode;
   int get dailyGoal => _dailyGoal;
   bool get dailyReminder => _dailyReminder;
@@ -46,6 +50,12 @@ class SettingsProvider extends ChangeNotifier {
     _languageCode = code;
     notifyListeners();
     await _storageService.setLanguageCode(code);
+    // Re-write pending reminders in the new language.
+    if (_dailyReminder) {
+      try {
+        await NotificationService().scheduleDailyReminder(recordOpen: false);
+      } catch (_) {}
+    }
   }
 
   String get vehicleTypeLabel {
@@ -70,6 +80,12 @@ class SettingsProvider extends ChangeNotifier {
     _vehicleType = type;
     notifyListeners();
     await _storageService.setVehicleType(type);
+  }
+
+  Future<void> setExamGoal(String goal) async {
+    _examGoal = goal;
+    notifyListeners();
+    await _storageService.setExamGoal(goal);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

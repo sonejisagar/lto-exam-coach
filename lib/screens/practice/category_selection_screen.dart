@@ -41,6 +41,16 @@ class CategorySelectionScreen extends StatelessWidget {
 
     final categories = [
       {
+        'name': AppCategories.motorcycleRiding,
+        'icon': Icons.two_wheeler_rounded,
+        'color': Colors.teal.shade700,
+      },
+      {
+        'name': AppCategories.licensingLaws,
+        'icon': Icons.badge_rounded,
+        'color': Colors.brown,
+      },
+      {
         'name': AppCategories.trafficRules,
         'icon': Icons.gavel_rounded,
         'color': Colors.blue,
@@ -496,6 +506,7 @@ class CategorySelectionScreen extends StatelessWidget {
                   categoryName,
                   vehicleType: userVehicle,
                 );
+                if (count == 0) return const SizedBox.shrink();
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -525,14 +536,17 @@ class CategorySelectionScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                categoryName,
+                                AppCategories.label(categoryName,
+                                    fil: settingsProvider.isFilipino),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 1),
                               Text(
-                                '$count Questions',
+                                settingsProvider.isFilipino
+                                    ? '$count tanong'
+                                    : '$count Questions',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
                                   fontSize: 12,

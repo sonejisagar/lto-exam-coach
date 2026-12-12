@@ -7,6 +7,7 @@ class StorageService {
   static const String keyLanguageCode = 'app_language_code'; // 'en', 'fil'
   static const String keyOnboardingCompleted = 'onboarding_completed';
   static const String keyVehicleType = 'vehicle_type'; // 'car', 'motorcycle', 'both'
+  static const String keyExamGoal = 'exam_goal'; // 'nonpro', 'pro', 'renewal'
   static const String keyThemeMode = 'theme_mode'; // 'system', 'light', 'dark'
   static const String keyDailyGoal = 'daily_goal'; // 10, 20, 30
   static const String keyDailyReminder = 'daily_reminder'; // true/false
@@ -119,6 +120,13 @@ class StorageService {
 
   Future<bool> setVehicleType(String type) async {
     return await _setString(keyVehicleType, type);
+  }
+
+  // Exam Goal (what the user is preparing for)
+  String get examGoal => _getString(keyExamGoal) ?? 'nonpro';
+
+  Future<bool> setExamGoal(String goal) async {
+    return await _setString(keyExamGoal, goal);
   }
 
   // Theme Mode

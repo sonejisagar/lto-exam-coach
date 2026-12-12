@@ -44,7 +44,7 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get allQuestionsCompleted => 'Lahat ng 150 tanong ay natapos na!';
+  String get allQuestionsCompleted => 'Natapos na ang lahat ng tanong!';
 
   @override
   String get startPractice => 'Simulan ang Pagsasanay';

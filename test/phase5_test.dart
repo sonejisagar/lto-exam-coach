@@ -11,9 +11,9 @@ void main() {
   });
 
   group('Phase 5 — Question Bank Quality & Integrity Tests', () {
-    test('Dataset contains exactly 150 questions', () {
-      expect(QuestionsData.allQuestions.length, 150);
-      expect(repo.getQuestionCount(), 150);
+    test('Dataset contains the full expanded bank (235 questions)', () {
+      expect(QuestionsData.allQuestions.length, 235);
+      expect(repo.getQuestionCount(), 235);
     });
 
     test('All questions have unique IDs and unique question text', () {
@@ -50,37 +50,42 @@ void main() {
       expect(errors, isEmpty, reason: errors.join('\n'));
     });
 
-    test('Category distribution matches exact target counts (total 150)', () {
+    test('Category distribution covers every category with real depth', () {
       final categoryCounts = <String, int>{};
       for (final q in QuestionsData.allQuestions) {
         categoryCounts[q.category] = (categoryCounts[q.category] ?? 0) + 1;
       }
 
-      expect(categoryCounts[AppCategories.trafficRules], 25);
+      // Original categories keep at least their original counts.
+      expect(categoryCounts[AppCategories.trafficRules]! >= 25, isTrue);
       expect(categoryCounts[AppCategories.roadSigns], 20);
       expect(categoryCounts[AppCategories.roadMarkings], 15);
       expect(categoryCounts[AppCategories.rightOfWay], 15);
       expect(categoryCounts[AppCategories.overtaking], 10);
       expect(categoryCounts[AppCategories.parking], 10);
       expect(categoryCounts[AppCategories.turning], 10);
-      expect(categoryCounts[AppCategories.defensiveDriving], 15);
-      expect(categoryCounts[AppCategories.vehicleBasics], 10);
-      expect(categoryCounts[AppCategories.safety], 15);
+      expect(categoryCounts[AppCategories.defensiveDriving]! >= 15, isTrue);
+      expect(categoryCounts[AppCategories.vehicleBasics]! >= 10, isTrue);
+      expect(categoryCounts[AppCategories.safety]! >= 15, isTrue);
       expect(categoryCounts[AppCategories.expresswayRules], 5);
+      // New categories.
+      expect(categoryCounts[AppCategories.motorcycleRiding], 30);
+      expect(categoryCounts[AppCategories.licensingLaws], 30);
 
+      expect(categoryCounts.length, AppCategories.allCategories.length);
       final sum = categoryCounts.values.reduce((a, b) => a + b);
-      expect(sum, 150);
+      expect(sum, QuestionsData.allQuestions.length);
     });
 
-    test('Difficulty distribution aligns with target (~35% Easy, ~50% Medium, ~15% Hard)', () {
+    test('Difficulty distribution is balanced (every level well represented)', () {
       final diffCounts = <String, int>{};
       for (final q in QuestionsData.allQuestions) {
         diffCounts[q.difficulty] = (diffCounts[q.difficulty] ?? 0) + 1;
       }
-
-      expect(diffCounts[AppDifficulty.easy], 52); // ~34.7%
-      expect(diffCounts[AppDifficulty.medium], 75); // 50.0%
-      expect(diffCounts[AppDifficulty.hard], 23); // ~15.3%
+      final total = QuestionsData.allQuestions.length;
+      expect(diffCounts[AppDifficulty.easy]! / total, greaterThan(0.25));
+      expect(diffCounts[AppDifficulty.medium]! / total, greaterThan(0.40));
+      expect(diffCounts[AppDifficulty.hard]! / total, greaterThan(0.10));
     });
 
     test('Vehicle type pools exceed minimum required thresholds (>30 questions)', () {
@@ -88,11 +93,14 @@ void main() {
       final motoPool = repo.getQuestionsForVehicle(AppVehicleTypes.motorcycle);
       final bothPool = repo.getQuestionsForVehicle(AppVehicleTypes.both);
 
-      expect(carPool.length >= 30, isTrue,
+      // Each vehicle pool must be able to fill a full 40-item Non-Pro exam,
+      // and the full bank a 60-item Professional exam.
+      expect(carPool.length >= 40, isTrue,
           reason: 'Car pool too small: ${carPool.length}');
-      expect(motoPool.length >= 30, isTrue,
+      expect(motoPool.length >= 40, isTrue,
           reason: 'Motorcycle pool too small: ${motoPool.length}');
-      expect(bothPool.length, 150);
+      expect(bothPool.length, QuestionsData.allQuestions.length);
+      expect(bothPool.length >= 60, isTrue);
 
       // Verify specific vehicle applicability
       for (final q in carPool) {

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lto_exam_coach/data/questions_data.dart';
 import 'package:lto_exam_coach/config/ad_config.dart';
 import 'package:lto_exam_coach/data/road_signs_data.dart';
 import 'package:lto_exam_coach/services/firebase_service.dart';
@@ -30,9 +31,9 @@ void main() {
       expect(AdConfig.privacyPolicyUrl, equals('https://sonejisagar.github.io/lto-exam-coach/'));
     });
 
-    test('6. QuestionRepository loads all 150 practice questions offline with 0 validation errors', () {
+    test('6. QuestionRepository loads all practice questions offline with 0 validation errors', () {
       final repo = QuestionRepository();
-      expect(repo.getAllQuestions().length, equals(150));
+      expect(repo.getAllQuestions().length, equals(QuestionsData.allQuestions.length));
       expect(repo.validateDataset(), isEmpty);
     });
 

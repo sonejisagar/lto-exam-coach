@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/questions_data.dart';
 import 'package:provider/provider.dart';
 import '../../models/user_progress_model.dart';
 import '../../providers/progress_provider.dart';
@@ -330,8 +331,10 @@ class ProgressScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final questionCoverage = progress.uniqueQuestionsAttempted / 150;
-    final categoryCoverage = progress.categoriesAttempted / 11;
+    final totalQuestions = QuestionsData.allQuestions.length;
+    final questionCoverage = progress.uniqueQuestionsAttempted / totalQuestions;
+    final categoryCoverage =
+        progress.categoriesAttempted / AppCategories.allCategories.length;
 
     return CustomCard(
       padding: const EdgeInsets.all(14),
@@ -362,7 +365,7 @@ class ProgressScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '${progress.uniqueQuestionsAttempted} / 150',
+                '${progress.uniqueQuestionsAttempted} / $totalQuestions',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.primary,
@@ -391,7 +394,7 @@ class ProgressScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '${progress.categoriesAttempted} / 11',
+                '${progress.categoriesAttempted} / ${AppCategories.allCategories.length}',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.secondary,

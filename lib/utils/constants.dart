@@ -172,7 +172,7 @@ class AppShadows {
 class AppStrings {
   static const String appName = 'LTO Exam Coach';
   static const String appTagline = 'Philippines Driving Exam Reviewer';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.1.0';
   
   static const String disclaimerText = 
       'This is an independent educational reviewer and is not affiliated with, '
@@ -181,6 +181,14 @@ class AppStrings {
 
   static const String disclaimerShort =
       'Independent Educational Reviewer • Not affiliated with LTO';
+
+  static const String disclaimerShortFil =
+      'Independiyenteng Reviewer • Hindi kaakibat ng LTO';
+
+  static const String disclaimerTextFil =
+      'Ito ay isang independiyenteng reviewer para sa pag-aaral at hindi '
+      'kaakibat, konektado, o inendorso ng Land Transportation Office (LTO) '
+      'o ng anumang ahensya ng gobyerno ng Pilipinas.';
 
   static const String examWarningNotice =
       'This application provides practice questions based on public road rules and safety concepts. '
@@ -199,6 +207,8 @@ class AppCategories {
   static const String vehicleBasics = 'Vehicle Basics';
   static const String safety = 'Safety';
   static const String expresswayRules = 'Expressway Rules';
+  static const String motorcycleRiding = 'Motorcycle Riding';
+  static const String licensingLaws = 'Licensing & Penalties';
   static const List<String> allCategories = [
     trafficRules,
     roadSigns,
@@ -211,7 +221,31 @@ class AppCategories {
     vehicleBasics,
     safety,
     expresswayRules,
+    motorcycleRiding,
+    licensingLaws,
   ];
+
+  static const Map<String, String> _filipinoLabels = {
+    trafficRules: 'Batas Trapiko',
+    roadSigns: 'Mga Road Sign',
+    roadMarkings: 'Mga Marka sa Kalsada',
+    rightOfWay: 'Karapatan sa Daan',
+    overtaking: 'Pag-overtake',
+    parking: 'Pagparada',
+    turning: 'Pagliko',
+    defensiveDriving: 'Defensive Driving',
+    vehicleBasics: 'Kaalaman sa Sasakyan',
+    safety: 'Kaligtasan',
+    expresswayRules: 'Patakaran sa Expressway',
+    motorcycleRiding: 'Pagmamaneho ng Motorsiklo',
+    licensingLaws: 'Lisensya at mga Multa',
+  };
+
+  /// Display label for a category in the chosen language.
+  static String label(String category, {bool fil = false}) {
+    if (!fil) return category;
+    return _filipinoLabels[category] ?? category;
+  }
 }
 
 class AppVehicleTypes {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lto_exam_coach/data/questions_data.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lto_exam_coach/app/routes/app_routes.dart';
@@ -569,7 +570,7 @@ void main() {
       expect(find.text('Correct Answers'), findsOneWidget);
       expect(find.text('Incorrect Answers'), findsOneWidget);
       expect(find.text('Practice Coverage'), findsOneWidget);
-      expect(find.text('1 / 150'), findsOneWidget);
+      expect(find.text('1 / ${QuestionsData.allQuestions.length}'), findsOneWidget);
       expect(find.text('STREAK'), findsOneWidget);
     });
 

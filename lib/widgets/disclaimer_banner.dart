@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/settings_provider.dart';
 import '../utils/constants.dart';
 
 class DisclaimerBanner extends StatelessWidget {
@@ -13,6 +15,10 @@ class DisclaimerBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    var fil = false;
+    try {
+      fil = context.watch<SettingsProvider>().isFilipino;
+    } catch (_) {}
 
     if (compact) {
       return Container(
@@ -34,7 +40,7 @@ class DisclaimerBanner extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                AppStrings.disclaimerShort,
+                fil ? AppStrings.disclaimerShortFil : AppStrings.disclaimerShort,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -66,7 +72,7 @@ class DisclaimerBanner extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Disclaimer',
+                fil ? 'Paalala' : 'Disclaimer',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.primary,
@@ -76,7 +82,7 @@ class DisclaimerBanner extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            AppStrings.disclaimerText,
+            fil ? AppStrings.disclaimerTextFil : AppStrings.disclaimerText,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.4,

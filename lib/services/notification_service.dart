@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -84,30 +85,58 @@ class NotificationService {
     }
   }
 
-  /// Calculates the next occurrence of the requested hour and minute.
-  tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduledDate =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+  /// Extra one-shot reminder ids used after [dailyReminderNotificationId].
+  static const int reminderDays = 3;
+  static const String _usualMinuteKey = 'reminder_usual_minute_of_day';
+  static const String _langKey = 'app_language_code';
 
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
-    }
-    return scheduledDate;
+  /// Earliest and latest time of day a reminder may fire (8:00 AM - 9:00 PM).
+  static const int _earliestMinute = 8 * 60;
+  static const int _latestMinute = 21 * 60;
+  static const int _defaultMinute = 19 * 60;
+
+  /// Learns the user's usual study time from when they open the app.
+  ///
+  /// Keeps a smoothed minute-of-day, clamped to 8 AM - 9 PM so a late-night
+  /// session never produces a late-night reminder. Returns the new value.
+  static int learnUsualMinute(int? previous, DateTime openedAt) {
+    var now = openedAt.hour * 60 + openedAt.minute;
+    if (now < _earliestMinute) now = _earliestMinute;
+    if (now > _latestMinute) now = _latestMinute;
+    if (previous == null) return now;
+    return ((previous * 2 + now) / 3).round();
   }
 
-  /// Schedules an inexact daily reminder at 7:00 PM (19:00).
+  /// Schedules study reminders that follow the user's own habits instead of
+  /// a fixed 7 PM.
   ///
-  /// Uses [AndroidScheduleMode.inexact] to comply strictly with Google Play
-  /// exact alarm restrictions and optimize battery consumption.
-  Future<void> scheduleDailyReminder({int hour = 19, int minute = 0}) async {
+  /// * The time is the user's usual study time (learned from app opens).
+  /// * Nothing fires today, because the user just opened the app.
+  /// * It schedules one reminder for each of the next [reminderDays] days,
+  ///   then stops, so an inactive user is not nagged forever. Every app open
+  ///   cancels and reschedules them.
+  /// * The text is in the user's language and changes from day to day.
+  ///
+  /// Each reminder is a one-shot at an absolute instant (computed from the
+  /// device's local clock), so it fires at the right local time even though
+  /// the timezone package's `tz.local` is UTC by default.
+  Future<void> scheduleDailyReminder({bool recordOpen = true}) async {
     if (!_isInitialized) {
       await init();
     }
 
     try {
-      // Cancel previous schedule before setting a fresh recurring reminder
       await cancelDailyReminder();
+
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      var usual = prefs.getInt(_usualMinuteKey);
+      if (recordOpen) {
+        usual = learnUsualMinute(usual, now);
+        await prefs.setInt(_usualMinuteKey, usual);
+      }
+      usual ??= _defaultMinute;
+      final fil = prefs.getString(_langKey) == 'fil';
 
       const androidDetails = AndroidNotificationDetails(
         channelId,
@@ -116,33 +145,55 @@ class NotificationService {
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
       );
-
       const notificationDetails = NotificationDetails(
         android: androidDetails,
         iOS: DarwinNotificationDetails(),
       );
 
-      final scheduledDate = _nextInstanceOfTime(hour, minute);
-
-      await _notificationsPlugin.zonedSchedule(
-        id: dailyReminderNotificationId,
-        title: 'Time to Practice! 🚗',
-        body: 'Keep your study streak going with a quick 5-minute review for your LTO exam.',
-        scheduledDate: scheduledDate,
-        notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.inexact,
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
-      debugPrint('NotificationService: Scheduled daily reminder for $scheduledDate');
+      for (var day = 1; day <= reminderDays; day++) {
+        final local = DateTime(
+            now.year, now.month, now.day + day, usual ~/ 60, usual % 60);
+        final message = reminderMessage(day, fil);
+        await _notificationsPlugin.zonedSchedule(
+          id: dailyReminderNotificationId + day - 1,
+          title: message.$1,
+          body: message.$2,
+          scheduledDate: tz.TZDateTime.from(local.toUtc(), tz.UTC),
+          notificationDetails: notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexact,
+        );
+      }
+      debugPrint('NotificationService: Scheduled $reminderDays reminders at '
+          '${usual ~/ 60}:${(usual % 60).toString().padLeft(2, '0')}');
     } catch (e) {
       debugPrint('NotificationService: Failed to schedule daily reminder: $e');
+    }
+  }
+
+  /// Title and body for the reminder [day] days after the last app open.
+  static (String, String) reminderMessage(int day, bool fil) {
+    switch (day) {
+      case 1:
+        return fil
+            ? ('Oras na para mag-review! 🚗', 'Ituloy ang streak mo: 5 minutong practice para sa LTO exam.')
+            : ('Time to practice! 🚗', 'Keep your streak going with a quick 5-minute LTO review.');
+      case 2:
+        return fil
+            ? ('Handa ka na ba sa LTO exam? 📝', 'Subukan ang isang mabilisang mock exam ngayon.')
+            : ('Ready for your LTO exam? 📝', 'Try a quick mock exam today and see your score.');
+      default:
+        return fil
+            ? ('Na-miss ka namin! 🚦', 'Balikan ang mga mali mo para hindi makalimutan.')
+            : ('We miss you! 🚦', 'Review your mistakes so you don\'t forget them.');
     }
   }
 
   /// Cancels the scheduled daily reminder.
   Future<void> cancelDailyReminder() async {
     try {
-      await _notificationsPlugin.cancel(id: dailyReminderNotificationId);
+      for (var i = 0; i < reminderDays; i++) {
+        await _notificationsPlugin.cancel(id: dailyReminderNotificationId + i);
+      }
       debugPrint('NotificationService: Cancelled daily reminder');
     } catch (e) {
       debugPrint('NotificationService: Failed to cancel daily reminder: $e');

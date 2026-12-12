@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/questions_data.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../config/ad_config.dart';
 import '../../utils/constants.dart';
@@ -74,7 +75,7 @@ class AboutScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'LTO Exam Coach is a self-paced study companion designed for aspiring drivers in the Philippines. '
-                    'It includes 150 original practice questions, visual road sign guides, realistic mock tests, and wrong answer tracking to help you prepare effectively.',
+                    'It includes ${QuestionsData.allQuestions.length}+ original practice questions in English and Tagalog, visual road sign guides, realistic mock tests, and wrong answer tracking to help you prepare effectively.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.4,

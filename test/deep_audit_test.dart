@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lto_exam_coach/data/questions_data.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lto_exam_coach/app/routes/app_routes.dart';
@@ -57,26 +58,24 @@ void main() {
 
   group('Deep Audit & Production Bug Fix Tests', () {
     testWidgets('1. OnboardingScreen disposes its PageController cleanly without memory leak', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-                );
-              },
-              child: const Text('Open Onboarding'),
-            ),
+      await tester.pumpWidget(createTestWidget(
+        Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+              );
+            },
+            child: const Text('Open Onboarding'),
           ),
         ),
-      );
+      ));
 
       await tester.tap(find.text('Open Onboarding'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Prepare Smarter'), findsOneWidget);
+      expect(find.text('Pumili ng wika / Choose your language'), findsOneWidget);
 
       // Navigate back to trigger dispose
       final NavigatorState navigator = tester.state(find.byType(Navigator));
@@ -167,10 +166,10 @@ void main() {
       await tester.pumpWidget(createTestWidget(const HomeScreen()));
       await tester.pumpAndSettle();
 
-      // Initially 150 questions left
-      expect(find.text('150 Questions left to complete reviewer'), findsOneWidget);
-      expect(find.text("Today's Summary"), findsOneWidget);
-      expect(find.textContaining('Practiced'), findsOneWidget);
+      final total = QuestionsData.allQuestions.length;
+      // Initially every question is left to practice
+      expect(find.text('$total questions left to practice'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
 
       // Record a practice attempt today
       await progressProvider.recordPracticeAttempt(
@@ -182,8 +181,8 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Subtitle dynamically updates to 149 questions left
-      expect(find.text('149 Questions left to complete reviewer'), findsOneWidget);
+      // Subtitle dynamically updates to one fewer question left
+      expect(find.text('${total - 1} questions left to practice'), findsOneWidget);
       expect(find.text('1'), findsWidgets); // 1 today
     });
 

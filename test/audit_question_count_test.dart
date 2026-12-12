@@ -6,7 +6,7 @@ import 'package:lto_exam_coach/data/questions_filipino.dart';
 void main() {
   test('Audit question count and breakdown', () {
     final questions = QuestionsData.allQuestions;
-    expect(questions.length, 150);
+    expect(questions.length, 235);
 
     final categoryCounts = <String, int>{};
     for (final q in questions) {
@@ -20,7 +20,7 @@ void main() {
     }
 
     // Validate all 11 categories have questions
-    expect(categoryCounts.length, 11);
+    expect(categoryCounts.length, 13);
 
     final signs = RoadSignsData.allSigns;
     expect(signs.length, 45);
@@ -29,7 +29,8 @@ void main() {
       signCategories[s.category] = (signCategories[s.category] ?? 0) + 1;
     }
     expect(signCategories.length, 5);
-    expect(QuestionsFilipinoData.translations.length, greaterThanOrEqualTo(16));
+    // Every question has a Tagalog translation.
+    expect(QuestionsFilipinoData.translations.length, questions.length);
     for (final entry in QuestionsFilipinoData.translations.entries) {
       final qId = entry.key;
       final filContent = entry.value;

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../services/firebase_service.dart';
 
 /// Centralized configuration for Google AdMob monetization, ad units,
@@ -6,7 +7,9 @@ import '../services/firebase_service.dart';
 class AdConfig {
   /// Toggle test mode. When true, official Google test ad unit IDs are used.
   /// Set to false only for production release builds with verified AdMob credentials.
-  static bool isTestMode = false;
+  /// Debug builds always use Google's test ads, so testing on a real phone
+  /// never serves (or clicks) live ads on the AdMob account.
+  static bool isTestMode = kDebugMode;
 
   /// Whether ads are enabled globally. Can be toggled remotely via Firebase Remote Config.
   static bool get areAdsEnabled => FirebaseService.instance.adsEnabled;

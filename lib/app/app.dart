@@ -20,7 +20,14 @@ class _LtoExamCoachAppState extends State<LtoExamCoachApp> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AdService.instance.showColdStartAppOpenAd();
+      // Don't greet brand-new users with a full-screen ad: skip the App Open
+      // ad until onboarding is done and the app has been opened a few times.
+      final settings = context.read<SettingsProvider>();
+      final opens =
+          settings.storageService.prefs?.getInt('app_open_count') ?? 0;
+      if (settings.onboardingCompleted && opens >= 3) {
+        AdService.instance.showColdStartAppOpenAd();
+      }
     });
   }
 

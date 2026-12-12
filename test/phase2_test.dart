@@ -46,31 +46,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Prepare Smarter'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
+    // First step asks for the language, in both Tagalog and English.
+    expect(find.text('Pumili ng wika / Choose your language'), findsOneWidget);
+    expect(find.text('Tagalog / Filipino'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
   });
 
-  testWidgets('2. Skip opens vehicle selection screen', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<SettingsProvider>.value(
-            value: settingsProvider,
-          ),
-        ],
-        child: const LtoExamCoachApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('What are you preparing for?'), findsOneWidget);
-  });
-
-  testWidgets('3. Get Started completes onboarding', (WidgetTester tester) async {
+  testWidgets('2. Choosing Tagalog switches the onboarding language',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -83,19 +67,45 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap Next twice to get to page 3
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Tagalog / Filipino'));
+    await tester.pumpAndSettle();
+
+    expect(settingsProvider.languageCode, 'fil');
+    expect(find.text('Susunod'), findsOneWidget);
+  });
+
+  testWidgets('3. Picking an exam completes onboarding with goal and vehicle',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsProvider>.value(
+            value: settingsProvider,
+          ),
+        ],
+        child: MaterialApp(
+          home: const OnboardingScreen(),
+          onGenerateRoute: (_) => MaterialPageRoute(
+            builder: (_) => const Scaffold(body: Text('MAIN')),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Get Started'), findsOneWidget);
-
-    await tester.tap(find.text('Get Started'));
+    expect(find.text('Which exam are you taking?'), findsOneWidget);
+    await tester.tap(find.text('New license: Motorcycle'));
     await tester.pumpAndSettle();
 
-    expect(find.text('What are you preparing for?'), findsOneWidget);
+    await tester.tap(find.text('Start studying'));
+    await tester.pumpAndSettle();
+
+    expect(settingsProvider.onboardingCompleted, true);
+    expect(settingsProvider.examGoal, 'nonpro');
+    expect(settingsProvider.vehicleType, 'motorcycle');
   });
 
   testWidgets('4. Vehicle selection is saved to provider and storage',
@@ -131,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('LTO Exam Coach'), findsOneWidget);
-    expect(find.text('Prepare Smarter'), findsNothing);
+    expect(find.text('Pumili ng wika / Choose your language'), findsNothing);
   });
 
   testWidgets('6. Home screen renders correctly with vehicle settings',
@@ -141,9 +151,10 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(child: const HomeScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready to practice?'), findsOneWidget);
-    expect(find.text(settingsProvider.vehicleTypeLabel), findsOneWidget);
-    expect(find.text('Continue Practice'), findsOneWidget);
+    expect(find.text('YOUR EXAM'), findsOneWidget);
+    expect(find.text('Non-Pro License Exam'), findsOneWidget);
+    expect(find.text('Start Mock Exam'), findsOneWidget);
+    expect(find.text('Practice by topic'), findsOneWidget);
     expect(find.textContaining('Tip of the Day:'), findsOneWidget);
   });
 
@@ -162,8 +173,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap Continue Practice button
-    await tester.tap(find.text('Start Practice'));
+    // Tap the practice card
+    await tester.tap(find.text('Practice by topic'));
     await tester.pumpAndSettle();
 
     expect(navigatedTabIndex, 1);

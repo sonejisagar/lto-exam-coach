@@ -130,7 +130,7 @@ void main() {
       expect(find.text('English'), findsOneWidget);
     });
 
-    testWidgets('8. Home screen displays 7 structured study modes in a content-first list', (tester) async {
+    testWidgets('8. Home screen leads with the user exam and shows review tools', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: MultiProvider(
@@ -147,16 +147,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Practice Questions'), findsOneWidget);
-      expect(find.text('Mock Exam'), findsOneWidget);
-      expect(find.text('Wrong Answers'), findsOneWidget);
-      expect(find.text('Favorites'), findsOneWidget);
-      expect(find.text('Difficult Questions'), findsOneWidget);
-      expect(find.textContaining('Road Signs'), findsOneWidget);
-      expect(find.text('Progress & Analytics'), findsOneWidget);
+      expect(find.text('Non-Pro License Exam'), findsOneWidget);
+      expect(find.text('Start Mock Exam'), findsOneWidget);
+      expect(find.text('Practice by topic'), findsOneWidget);
+      expect(find.text('My mistakes'), findsOneWidget);
+      expect(find.text('Road signs'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('Difficult'), findsOneWidget);
     });
 
-    testWidgets('9. Mock Exam setup screen refers to 80% as Practice Benchmark, not official passing requirement', (tester) async {
+    testWidgets('9. Mock Exam setup offers the real LTO exam formats', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: MultiProvider(
@@ -173,9 +173,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('80% Target Score'), findsOneWidget);
-      expect(find.text('Practice Benchmark'), findsOneWidget);
-      expect(find.text('Practice Reviewer Notice'), findsOneWidget);
+      expect(find.text('Non-Pro License Exam'), findsOneWidget);
+      expect(find.text('Professional License Exam'), findsOneWidget);
+      expect(find.text('CDE Exam (License Renewal)'), findsOneWidget);
+      expect(find.text('40 items · Pass: 30 (75%) · 45 min'), findsOneWidget);
+      expect(find.text('60 items · Pass: 45 (75%) · 60 min'), findsOneWidget);
+      expect(find.text('25 items · Pass: 20 (80%) · 30 min'), findsOneWidget);
     });
 
     test('10. Default theme is light theme and user can switch to dark theme', () async {

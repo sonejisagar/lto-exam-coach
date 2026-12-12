@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lto_exam_coach/data/questions_data.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lto_exam_coach/app/routes/app_routes.dart';
@@ -451,9 +452,9 @@ void main() {
   });
 
   group('Group 7: Offline Resilience & Zero-Network Integrity', () {
-    test('26. QuestionRepository operates completely offline with all 150 questions intact', () {
+    test('26. QuestionRepository operates completely offline with all questions intact', () {
       final repo = QuestionRepository();
-      expect(repo.getAllQuestions().length, equals(150));
+      expect(repo.getAllQuestions().length, equals(QuestionsData.allQuestions.length));
       expect(repo.validateDataset(), isEmpty);
     });
 

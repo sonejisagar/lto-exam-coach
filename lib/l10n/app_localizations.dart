@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @allQuestionsCompleted.
   ///
   /// In en, this message translates to:
-  /// **'All 150 Questions Completed!'**
+  /// **'All Questions Completed!'**
   String get allQuestionsCompleted;
 
   /// No description provided for @startPractice.

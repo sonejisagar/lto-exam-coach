@@ -16,6 +16,13 @@ class MockTestQuizScreen extends StatefulWidget {
 }
 
 class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
+  bool get _fil {
+    try {
+      return context.read<SettingsProvider>().isFilipino;
+    } catch (_) {
+      return false;
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -49,16 +56,16 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
     final shouldLeave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave Mock Exam?'),
-        content: const Text('Your current answers will be lost.'),
+        title: Text(_fil ? 'Umalis sa Mock Exam?' : 'Leave Mock Exam?'),
+        content: Text(_fil ? 'Mawawala ang mga sagot mo.' : 'Your current answers will be lost.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay'),
+            child: Text(_fil ? 'Manatili' : 'Stay'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
+            child: Text(_fil ? 'Umalis' : 'Leave'),
           ),
         ],
       ),
@@ -79,14 +86,12 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Submit Mock Exam?'),
+        title: Text(_fil ? 'Ipasa ang Mock Exam?' : 'Submit Mock Exam?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Are you sure you want to finish and submit your exam?',
-            ),
+            Text(_fil ? 'Sigurado ka bang tapusin at ipasa ang exam mo?' : 'Are you sure you want to finish and submit your exam?'),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -99,7 +104,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Answered:'),
+                      Text(_fil ? 'Nasagot:' : 'Answered:'),
                       Text(
                         '${provider.answeredCount}',
                         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -110,7 +115,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Unanswered:'),
+                      Text(_fil ? 'Hindi nasagot:' : 'Unanswered:'),
                       Text(
                         '${provider.unansweredCount}',
                         style: TextStyle(
@@ -126,7 +131,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Remaining time:'),
+                      Text(_fil ? 'Natitirang oras:' : 'Remaining time:'),
                       Text(
                         provider.formattedRemainingTime,
                         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -141,7 +146,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Continue Exam'),
+            child: Text(_fil ? 'Ituloy ang Exam' : 'Continue Exam'),
           ),
           FilledButton(
             onPressed: () async {
@@ -156,7 +161,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                 );
               }
             },
-            child: const Text('Submit Exam'),
+            child: Text(_fil ? 'Ipasa ang Exam' : 'Submit Exam'),
           ),
         ],
       ),
@@ -184,7 +189,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Question Navigator',
+                    _fil ? 'Listahan ng Tanong' : 'Question Navigator',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -202,19 +207,19 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                   _buildLegendItem(
                     colorScheme.primaryContainer,
                     colorScheme.onPrimaryContainer,
-                    'Answered',
+                    _fil ? 'Nasagot' : 'Answered',
                   ),
                   const SizedBox(width: 12),
                   _buildLegendItem(
                     colorScheme.surfaceContainerHighest,
                     colorScheme.onSurfaceVariant,
-                    'Unanswered',
+                    _fil ? 'Hindi nasagot' : 'Unanswered',
                   ),
                   const SizedBox(width: 12),
                   _buildLegendItem(
                     colorScheme.primary,
                     colorScheme.onPrimary,
-                    'Current',
+                    _fil ? 'Kasalukuyan' : 'Current',
                   ),
                 ],
               ),
@@ -346,7 +351,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
-            tooltip: 'Leave Exam',
+            tooltip: _fil ? 'Umalis sa Exam' : 'Leave Exam',
             onPressed: () async {
               final shouldLeave = await _onWillPop();
               if (shouldLeave && context.mounted) {
@@ -355,7 +360,9 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
             },
           ),
           title: Text(
-            'Question ${currentIndex + 1} of $totalQuestions',
+            _fil
+                ? 'Tanong ${currentIndex + 1} sa $totalQuestions'
+                : 'Question ${currentIndex + 1} of $totalQuestions',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           actions: [
@@ -365,7 +372,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: isLowTime
-                    ? AppColors.errorContainer
+                    ? AppColors.error.withValues(alpha: 0.14)
                     : colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
@@ -395,7 +402,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
             // Question Grid Button
             IconButton(
               icon: const Icon(Icons.grid_view_rounded),
-              tooltip: 'Question List',
+              tooltip: _fil ? 'Listahan ng Tanong' : 'Question List',
               onPressed: () => _showQuestionGridSheet(provider),
             ),
           ],
@@ -431,7 +438,7 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                             border: Border.all(color: colorScheme.outline),
                           ),
                           child: Text(
-                            question.category,
+                            AppCategories.label(question.category, fil: _fil),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
@@ -441,7 +448,9 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                         ),
                         const Spacer(),
                         Text(
-                          'Answered: ${provider.answeredCount} / $totalQuestions',
+                          _fil
+                              ? 'Nasagot: ${provider.answeredCount} / $totalQuestions'
+                              : 'Answered: ${provider.answeredCount} / $totalQuestions',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -637,8 +646,8 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                           ),
                         ),
                         icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                        label: const Text(
-                          'Previous',
+                        label: Text(
+                          _fil ? 'Bumalik' : 'Previous',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -657,8 +666,8 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                           ),
                         ),
                         icon: const Icon(Icons.check_rounded, size: 16),
-                        label: const Text(
-                          'Submit',
+                        label: Text(
+                          _fil ? 'Ipasa' : 'Submit',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -685,7 +694,9 @@ class _MockTestQuizScreenState extends State<MockTestQuizScreen> {
                           size: 16,
                         ),
                         label: Text(
-                          currentIndex < totalQuestions - 1 ? 'Next' : 'Finish',
+                          currentIndex < totalQuestions - 1
+                              ? (_fil ? 'Susunod' : 'Next')
+                              : (_fil ? 'Tapusin' : 'Finish'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

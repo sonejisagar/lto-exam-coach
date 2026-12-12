@@ -1,5 +1,6 @@
 import '../models/question_model.dart';
 import '../utils/constants.dart';
+import 'questions_extra.dart';
 
 class QuestionsData {
   static const Set<String> _initial30Ids = {
@@ -20,8 +21,14 @@ class QuestionsData {
   static List<QuestionModel> get initial30Questions =>
       allQuestions.where((q) => _initial30Ids.contains(q.id)).toList();
 
-  /// Complete dataset of 150 verified, high-quality original questions.
+  /// Complete dataset: the 150 original questions plus the expanded bank.
   static const List<QuestionModel> allQuestions = [
+    ..._coreQuestions,
+    ...QuestionsExtraData.questions,
+  ];
+
+  /// The original 150 verified questions.
+  static const List<QuestionModel> _coreQuestions = [
     QuestionModel(
       id: 'tr_001',
       question: 'Under Philippine traffic law (RA 4136), what does a flashing red traffic light indicate at an intersection?',

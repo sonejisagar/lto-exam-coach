@@ -284,7 +284,7 @@ void main() {
       );
     }
 
-    testWidgets('MockTestSetupScreen renders title, chips, info card, and start button',
+    testWidgets('MockTestSetupScreen renders real exam formats, vehicle chips, and start button',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         createMockTestApp(child: const MockTestSetupScreen()),
@@ -292,37 +292,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Mock Exam'), findsWidgets);
-      expect(
-        find.text('Test your knowledge under official examination rules and time limits.'),
-        findsOneWidget,
-      );
-      expect(find.text('Practice Reviewer Notice'), findsOneWidget);
-      expect(
-        find.text(
-          'This mock exam is an independent study tool. It is not an official LTO examination.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Pick an exam that matches the real LTO test'), findsOneWidget);
 
-      // Question count chips
-      expect(find.text('20 Questions'), findsOneWidget);
-      expect(find.text('30 Questions'), findsOneWidget);
+      // Exam format cards
+      expect(find.text('Non-Pro License Exam'), findsOneWidget);
+      expect(find.text('Professional License Exam'), findsOneWidget);
+      expect(find.text('CDE Exam (License Renewal)'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Quick Mock Exam'), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('Quick Mock Exam'), findsOneWidget);
 
-      // Vehicle chips
+      // Vehicle picker (shown for the Non-Pro exam), pinned above Start
       expect(find.text('Car'), findsOneWidget);
       expect(find.text('Motorcycle'), findsOneWidget);
       expect(find.text('Both'), findsOneWidget);
 
-      // Start button
-      expect(find.text('Start Mock Exam'), findsOneWidget);
+      // Start button reflects the default exam's item count
+      expect(find.text('Start: 40 items'), findsOneWidget);
 
-      // Tap 30 Questions chip
-      await tester.tap(find.text('30 Questions'));
+      // Picking the CDE exam updates the start button
+      await tester.scrollUntilVisible(
+          find.text('CDE Exam (License Renewal)'), -200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('CDE Exam (License Renewal)'));
       await tester.pumpAndSettle();
-
-      // Tap Motorcycle chip
-      await tester.tap(find.text('Motorcycle'));
-      await tester.pumpAndSettle();
+      expect(find.text('Start: 25 items'), findsOneWidget);
     });
 
     testWidgets('MockTestQuizScreen renders question, options without green/red feedback, and submit dialog',
@@ -419,7 +413,7 @@ void main() {
 
       // Header and result titles
       expect(find.text('Mock Exam Complete'), findsOneWidget);
-      expect(find.text('Practice Result'), findsOneWidget);
+      expect(find.text('NOT YET PASSED'), findsOneWidget);
       expect(find.text('2 / 5'), findsOneWidget);
       expect(find.text('40.0%'), findsOneWidget);
 
