@@ -106,7 +106,7 @@ Paalala: Ang LTO Exam Reviewer ay independyenteng study app. Hindi ito kaakibat 
 
 ## Screenshots (ready in this folder)
 
-Upload in this order under **Phone screenshots** (1080×1920):
+**Filipino listing** (fil-PH). Upload in this order under **Phone screenshots** (1080×1920):
 1. `playstore-01-home.jpg`: Pumasa sa LTO Exam! / Totoong format: 40 tanong, pasado 30
 2. `playstore-02-tagalog.jpg`: Tagalog at English / 235 tanong na may paliwanag
 3. `playstore-03-mock-exam.jpg`: Non-Pro, Pro at CDE / Parehong bilang ng tanong at pasado ng LTO
@@ -116,3 +116,12 @@ Upload in this order under **Phone screenshots** (1080×1920):
 **Feature graphic** (1024×500): `playstore-05-feature-graphic.jpg`
 
 Delete the old v1.0 screenshots in Play Console (old Home, "150 questions", old 20/30 mock exam, Progress).
+
+**English listing** (en-US), files in `store-listing/en/`:
+1. `playstore-en-01-home.jpg`: Pass your LTO Exam! / Real format: 40 items, pass at 30
+2. `playstore-en-02-practice-question.jpg`: Learn every answer / 235 questions with explanations
+3. `playstore-en-03-mock-exam.jpg`: Non-Pro, Pro and CDE / Same item count and passing score as LTO
+4. `playstore-en-04-practice.jpg`: 13 topics, 235 questions / Includes 30 motorcycle questions
+5. `playstore-06-road-signs.jpg` (shared)
+
+English feature graphic: `en/playstore-en-05-feature-graphic.jpg`
