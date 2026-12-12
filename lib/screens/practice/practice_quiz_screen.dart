@@ -9,6 +9,14 @@ import '../../utils/constants.dart';
 import '../../widgets/ad_banner.dart';
 import '../../widgets/custom_card.dart';
 
+bool _fil(BuildContext context) {
+  try {
+    return Provider.of<SettingsProvider>(context, listen: false).isFilipino;
+  } catch (_) {
+    return false;
+  }
+}
+
 class PracticeQuizScreen extends StatelessWidget {
   const PracticeQuizScreen({super.key});
 
@@ -23,9 +31,9 @@ class PracticeQuizScreen extends StatelessWidget {
     final question = quizProvider.currentQuestion;
     if (question == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Practice')),
-        body: const Center(
-          child: Text('No questions available for this category.'),
+        appBar: AppBar(title: Text(_fil(context) ? 'Magsanay' : 'Practice')),
+        body: Center(
+          child: Text(_fil(context) ? 'Walang tanong para sa paksang ito.' : 'No questions available for this category.'),
         ),
       );
     }
@@ -46,13 +54,15 @@ class PracticeQuizScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(quizProvider.currentCategory ?? 'Practice Quiz'),
+        title: Text(quizProvider.currentCategory != null
+            ? AppCategories.label(quizProvider.currentCategory!, fil: _fil(context))
+            : (_fil(context) ? 'Magsanay' : 'Practice Quiz')),
         actions: [
           // Favorite button
           IconButton(
             tooltip: quizProvider.isCurrentFavorite
-                ? 'Remove from Favorites'
-                : 'Add to Favorites',
+                ? (_fil(context) ? 'Alisin sa Favorites' : 'Remove from Favorites')
+                : (_fil(context) ? 'Idagdag sa Favorites' : 'Add to Favorites'),
             icon: Icon(
               quizProvider.isCurrentFavorite
                   ? Icons.favorite_rounded
@@ -66,8 +76,8 @@ class PracticeQuizScreen extends StatelessWidget {
           // Difficult button
           IconButton(
             tooltip: quizProvider.isCurrentDifficult
-                ? 'Marked as Difficult'
-                : 'Mark as Difficult',
+                ? (_fil(context) ? 'Minarkahang mahirap' : 'Marked as Difficult')
+                : (_fil(context) ? 'Markahang mahirap' : 'Mark as Difficult'),
             icon: Icon(
               quizProvider.isCurrentDifficult
                   ? Icons.warning_rounded
@@ -103,7 +113,9 @@ class PracticeQuizScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Question ${currentIndex + 1} of $total',
+                          _fil(context)
+                              ? 'Tanong ${currentIndex + 1} sa $total'
+                              : 'Question ${currentIndex + 1} of $total',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -120,7 +132,10 @@ class PracticeQuizScreen extends StatelessWidget {
                             border: Border.all(color: colorScheme.outline),
                           ),
                           child: Text(
-                            question.difficulty.toUpperCase(),
+                            (_fil(context)
+                                    ? const {'easy': 'MADALI', 'medium': 'KATAMTAMAN', 'hard': 'MAHIRAP'}[question.difficulty] ?? question.difficulty
+                                    : question.difficulty)
+                                .toUpperCase(),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.bold,
@@ -197,8 +212,8 @@ class PracticeQuizScreen extends StatelessWidget {
                   ),
                   label: Text(
                     currentIndex == total - 1
-                        ? 'Finish Practice'
-                        : 'Next Question',
+                        ? (_fil(context) ? 'Tapusin' : 'Finish Practice')
+                        : (_fil(context) ? 'Susunod na Tanong' : 'Next Question'),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -229,11 +244,11 @@ class PracticeQuizScreen extends StatelessWidget {
 
     if (isAnswered) {
       if (isCorrectOption) {
-        backgroundColor = AppColors.successContainer.withValues(alpha: 0.3);
+        backgroundColor = AppColors.success.withValues(alpha: 0.14);
         borderSide = const BorderSide(color: AppColors.success, width: 1.5);
         optionLetterColor = AppColors.success;
       } else if (isSelected) {
-        backgroundColor = AppColors.errorContainer.withValues(alpha: 0.3);
+        backgroundColor = AppColors.error.withValues(alpha: 0.14);
         borderSide = const BorderSide(color: AppColors.error, width: 1.5);
         optionLetterColor = AppColors.error;
       }
@@ -308,8 +323,8 @@ class PracticeQuizScreen extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isCorrect
-            ? AppColors.successContainer.withValues(alpha: 0.25)
-            : AppColors.errorContainer.withValues(alpha: 0.25),
+            ? AppColors.success.withValues(alpha: 0.14)
+            : AppColors.error.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: isCorrect
@@ -329,7 +344,9 @@ class PracticeQuizScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                isCorrect ? 'Correct!' : 'Incorrect',
+                isCorrect
+                    ? (_fil(context) ? 'Tama!' : 'Correct!')
+                    : (_fil(context) ? 'Mali' : 'Incorrect'),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: isCorrect ? AppColors.success : AppColors.error,
@@ -348,7 +365,7 @@ class PracticeQuizScreen extends StatelessWidget {
           if (question.sourceReference != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Reference: ${question.sourceReference!}',
+              '${_fil(context) ? 'Batayan' : 'Reference'}: ${question.sourceReference!}',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
@@ -364,15 +381,15 @@ class PracticeQuizScreen extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               ),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 15),
-              label: const Text('Remove from Mistakes', style: TextStyle(fontSize: 12)),
+              label: Text(_fil(context) ? 'Alisin sa Mga Mali' : 'Remove from Mistakes', style: const TextStyle(fontSize: 12)),
               onPressed: () async {
                 await context
                     .read<QuizProvider>()
                     .removeCurrentFromWrongAnswers();
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Removed from Wrong Answers'),
+                    SnackBar(
+                      content: Text(_fil(context) ? 'Inalis sa Mga Mali' : 'Removed from Wrong Answers'),
                       duration: Duration(seconds: 2),
                     ),
                   );
@@ -414,7 +431,7 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Practice Complete'),
+        title: Text(_fil(context) ? 'Tapos na ang Pagsasanay' : 'Practice Complete'),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
@@ -439,14 +456,14 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Practice Complete!',
+                  _fil(context) ? 'Tapos na!' : 'Practice Complete!',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Great job practicing driving knowledge!',
+                  _fil(context) ? 'Magaling! Ituloy lang ang pag-aaral.' : 'Great job practicing driving knowledge!',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -470,7 +487,7 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Score',
+                            _fil(context) ? 'Iskor' : 'Score',
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -495,7 +512,7 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Accuracy',
+                            _fil(context) ? 'Katumpakan' : 'Accuracy',
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -521,7 +538,9 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Educational practice result only. This reviewer is independent and does not guarantee passing the official LTO examination.',
+                    _fil(context)
+                        ? 'Resulta ng pagsasanay lamang. Ang reviewer na ito ay independiyente at hindi garantiya ng pagpasa sa opisyal na LTO exam.'
+                        : 'Educational practice result only. This reviewer is independent and does not guarantee passing the official LTO examination.',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.35,
@@ -540,7 +559,7 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                         onPressed: () {
                           context.read<QuizProvider>().restartPractice();
                         },
-                        child: const Text('Practice Again'),
+                        child: Text(_fil(context) ? 'Magsanay Ulit' : 'Practice Again'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -555,7 +574,7 @@ class _PracticeCompletionViewState extends State<_PracticeCompletionView> {
                             },
                           );
                         },
-                        child: const Text('Back to Topics'),
+                        child: Text(_fil(context) ? 'Bumalik sa mga Paksa' : 'Back to Topics'),
                       ),
                     ),
                   ],

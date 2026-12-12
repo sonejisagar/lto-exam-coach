@@ -13,6 +13,25 @@ import '../favorites/favorites_screen.dart';
 import '../wrong_answers/wrong_answers_screen.dart';
 import 'practice_quiz_screen.dart';
 
+bool _fil(BuildContext context) {
+  try {
+    return Provider.of<SettingsProvider>(context, listen: false).isFilipino;
+  } catch (_) {
+    return false;
+  }
+}
+
+String _vehicleFil(String type) {
+  switch (type) {
+    case 'car':
+      return 'Kotse';
+    case 'motorcycle':
+      return 'Motorsiklo';
+    default:
+      return 'Kotse at Motorsiklo';
+  }
+}
+
 class CategorySelectionScreen extends StatelessWidget {
   const CategorySelectionScreen({super.key});
 
@@ -122,11 +141,11 @@ class CategorySelectionScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Practice by Topic'),
+        title: Text(_fil(context) ? 'Magsanay bawat Paksa' : 'Practice by Topic'),
         actions: [
           IconButton(
             icon: const Icon(Icons.shuffle_rounded),
-            tooltip: 'Random Practice',
+            tooltip: _fil(context) ? 'Random na Pagsasanay' : 'Random Practice',
             onPressed: () => startQuiz(category: null),
           ),
         ],
@@ -161,7 +180,9 @@ class CategorySelectionScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Preparing for: ${settingsProvider.vehicleTypeLabel}',
+                      _fil(context)
+                          ? 'Para sa: ${_vehicleFil(settingsProvider.vehicleType)}'
+                          : 'Preparing for: ${settingsProvider.vehicleTypeLabel}',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.bold,
@@ -169,7 +190,7 @@ class CategorySelectionScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '$totalAvailable Questions',
+                      _fil(context) ? '$totalAvailable tanong' : '$totalAvailable Questions',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -215,7 +236,7 @@ class CategorySelectionScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'All Questions',
+                          _fil(context) ? 'Lahat ng Tanong' : 'All Questions',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -223,7 +244,9 @@ class CategorySelectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Comprehensive review across all 11 topics ($totalAvailable Qs)',
+                          _fil(context)
+                              ? 'Review ng lahat ng ${AppCategories.allCategories.length} paksa ($totalAvailable tanong)'
+                              : 'Comprehensive review across all ${AppCategories.allCategories.length} topics ($totalAvailable Qs)',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -242,7 +265,7 @@ class CategorySelectionScreen extends StatelessWidget {
 
             // Targeted Practice Section
             Text(
-              'Targeted Practice',
+              _fil(context) ? 'Tutok na Pagsasanay' : 'Targeted Practice',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.1,
@@ -264,7 +287,7 @@ class CategorySelectionScreen extends StatelessWidget {
                         );
                         context.read<QuizProvider>().startTargetedPractice(
                               questions: qs,
-                              title: 'Practice Mistakes',
+                              title: _fil(context) ? 'Mga Mali Ko' : 'Practice Mistakes',
                             );
                         Navigator.push(
                           context,
@@ -290,14 +313,14 @@ class CategorySelectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Mistakes',
+                          _fil(context) ? 'Mga Mali' : 'Mistakes',
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          '$wrongCount Qs',
+                          _fil(context) ? '$wrongCount tanong' : '$wrongCount Qs',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontSize: 11,
@@ -321,7 +344,7 @@ class CategorySelectionScreen extends StatelessWidget {
                         );
                         context.read<QuizProvider>().startTargetedPractice(
                               questions: qs,
-                              title: 'Practice Favorites',
+                              title: _fil(context) ? 'Mga Naka-save' : 'Practice Favorites',
                             );
                         Navigator.push(
                           context,
@@ -347,14 +370,14 @@ class CategorySelectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Favorites',
+                          _fil(context) ? 'Naka-save' : 'Favorites',
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          '$favCount Qs',
+                          _fil(context) ? '$favCount tanong' : '$favCount Qs',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontSize: 11,
@@ -378,7 +401,7 @@ class CategorySelectionScreen extends StatelessWidget {
                         );
                         context.read<QuizProvider>().startTargetedPractice(
                               questions: qs,
-                              title: 'Practice Difficult',
+                              title: _fil(context) ? 'Mahihirap na Tanong' : 'Practice Difficult',
                             );
                         Navigator.push(
                           context,
@@ -404,14 +427,14 @@ class CategorySelectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Difficult',
+                          _fil(context) ? 'Mahirap' : 'Difficult',
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          '$diffCount Qs',
+                          _fil(context) ? '$diffCount tanong' : '$diffCount Qs',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontSize: 11,
@@ -452,7 +475,7 @@ class CategorySelectionScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Road Signs Visual Guide',
+                          _fil(context) ? 'Gabay sa mga Road Sign' : 'Road Signs Visual Guide',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -460,7 +483,7 @@ class CategorySelectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          'Explore 45 vector signs & practice sign recognition',
+                          _fil(context) ? 'Tingnan ang 45 road sign at subukan ang sign quiz' : 'Explore 45 vector signs & practice sign recognition',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -485,7 +508,7 @@ class CategorySelectionScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
 
             Text(
-              'Select a Topic',
+              _fil(context) ? 'Pumili ng Paksa' : 'Select a Topic',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.1,

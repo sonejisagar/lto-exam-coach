@@ -117,11 +117,11 @@ class _SignLearningView extends StatelessWidget {
 
               if (isAnswered) {
                 if (index == q.correctAnswerIndex) {
-                  btnBg = AppColors.successContainer;
+                  btnBg = AppColors.success.withValues(alpha: 0.14);
                   borderCol = AppColors.success;
                   textCol = Colors.green.shade900;
                 } else if (index == provider.selectedAnswerIndex) {
-                  btnBg = AppColors.errorContainer;
+                  btnBg = AppColors.error.withValues(alpha: 0.14);
                   borderCol = AppColors.error;
                   textCol = AppColors.onErrorContainer;
                 } else {
@@ -191,8 +191,8 @@ class _SignLearningView extends StatelessWidget {
               const SizedBox(height: 12),
               CustomCard(
                 backgroundColor: isCorrect
-                    ? AppColors.successContainer.withValues(alpha: 0.35)
-                    : AppColors.errorContainer.withValues(alpha: 0.35),
+                    ? AppColors.success.withValues(alpha: 0.14)
+                    : AppColors.error.withValues(alpha: 0.14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

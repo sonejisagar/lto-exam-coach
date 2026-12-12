@@ -310,7 +310,7 @@ class _WrongAnswersScreenState extends State<WrongAnswersScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.successContainer.withValues(alpha: 0.3),
+                color: AppColors.success.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
               child: const Icon(

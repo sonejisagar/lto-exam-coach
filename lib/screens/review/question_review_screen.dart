@@ -203,7 +203,7 @@ class _QuestionReviewScreenState extends State<QuestionReviewScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: CustomCard(
                     backgroundColor: isCorrect
-                        ? AppColors.successContainer.withValues(alpha: 0.4)
+                        ? AppColors.success.withValues(alpha: 0.14)
                         : colorScheme.surfaceContainerLow,
                     borderSide: isCorrect
                         ? const BorderSide(color: AppColors.success, width: 2)
@@ -265,7 +265,7 @@ class _QuestionReviewScreenState extends State<QuestionReviewScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.successContainer.withValues(alpha: 0.25),
+                  color: AppColors.success.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(
                     color: AppColors.success.withValues(alpha: 0.4),
