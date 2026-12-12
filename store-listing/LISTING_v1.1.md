@@ -33,7 +33,7 @@ REAL LTO EXAM FORMATS
 • Professional mock exam: 60 items, pass 45 (75%)
 • CDE renewal exam: 25 items, pass 20 (80%)
 • Quick 20-item drill when you are short on time
-See your score, PASSED or NOT YET, and review every mistake with the correct answer explained.
+See your score, PASSED or NOT YET, and review every mistake with the correct answer explained. The whole exam, from the timer to the results, is available in Tagalog.
 
 235 QUESTIONS IN TAGALOG AND ENGLISH
 Every question and explanation is available in Tagalog (Filipino) and English. Switch anytime.
@@ -49,9 +49,8 @@ STUDY SMARTER
 • My mistakes: questions you got wrong, saved automatically
 • Saved and difficult questions
 • Progress, accuracy and daily streak
+• Smart daily reminder at the time you usually study
 • Works offline, no account needed
-
-LTO reviewer, LTO exam reviewer 2026, LTO reviewer Tagalog, driver's license exam Philippines, student permit, non-pro license, professional license, CDE exam, LTMS, road signs Philippines.
 
 Disclaimer: LTO Exam Reviewer is an independent study app. It is not affiliated with or endorsed by the Land Transportation Office (LTO) or any government agency. Passing practice tests does not guarantee passing the official exam.
 ```
@@ -81,7 +80,7 @@ TOTOONG FORMAT NG LTO EXAM
 • Professional mock exam: 60 tanong, pasado 45 (75%)
 • CDE renewal exam: 25 tanong, pasado 20 (80%)
 • Mabilisang 20-tanong kapag kulang sa oras
-Makikita mo kung PASADO o HINDI PA, at mababalikan mo ang bawat mali na may paliwanag.
+Makikita mo kung PASADO o HINDI PA, at mababalikan mo ang bawat mali na may paliwanag. Buong exam, mula timer hanggang resulta, ay nasa Tagalog.
 
 235 TANONG SA TAGALOG AT ENGLISH
 Lahat ng tanong at paliwanag ay nasa Tagalog at English. Palitan anumang oras.
@@ -97,6 +96,7 @@ MAS MATALINONG PAG-AARAL
 • Mga mali ko: awtomatikong naka-save ang mga maling sagot
 • Naka-save at mahihirap na tanong
 • Progreso, katumpakan at araw-araw na streak
+• Paalala araw-araw sa oras na karaniwan kang nag-aaral
 • Offline, walang account na kailangan
 
 Paalala: Ang LTO Exam Reviewer ay independyenteng study app. Hindi ito kaakibat o itinataguyod ng Land Transportation Office (LTO) o anumang ahensya ng gobyerno. Ang pagpasa sa practice test ay hindi garantiya na papasa sa opisyal na exam.
